@@ -170,8 +170,8 @@ function pickFile(mode){fileMode=mode;const f=$('#file');f.multiple=mode==='add'
 
 /* 1 telas */
 function vTelas(){
- const rows=S.screens.map((s,i)=>`<div class="scr"><img src="${esc(s.img)}" alt=""><div><input value="${esc(s.name)}" data-name="${s.id}" aria-label="Nome da tela"><div class="row">${i===0?'<span class="tag">tela inicial</span>':''}<span class="meta">${s.hs.length} ${s.hs.length===1?'botão':'botões'}</span></div><div class="row"><button class="sm" data-act="edit" data-id="${s.id}">${ic('pen')}Editar</button><button class="sm warn" data-act="del" data-id="${s.id}">${ic('trash')}Apagar</button></div></div><div class="ord"><button data-act="up" data-id="${s.id}" ${i===0?'disabled':''} aria-label="Subir">${ic('up')}</button><button data-act="down" data-id="${s.id}" ${i===S.screens.length-1?'disabled':''} aria-label="Descer">${ic('down')}</button></div></div>`).join('');
- return `<h2>1. Esboce as telas${S.v>1?' (versão '+S.v+')':''}</h2><div class="tip">${S.v>1?'Versão '+S.v+': mude só 1 ou 2 coisas, as que mais apareceram no feedback. Toque em <b>Editar</b> na tela que vai mudar, e os botões ligados continuam lá.':'Cada tela nova já vem com cara de Android. Esboce de 3 a 4 telas com o dedo: caixas para botões, texto curto, rabisco à vontade. Feio é permitido, o importante é a ideia. A primeira da lista é onde o teste começa.'}</div><div class="add"><button class="pri" data-act="new">${ic('plus')}Nova tela</button><a href="#" data-act="photo">ou importar uma foto</a></div>${S.screens.length?'<div class="list">'+rows+'</div>':'<div class="empty"><p class="hand" style="font-size:26px;color:var(--ink)">Nenhuma tela ainda</p><p>Toque em <b>+ Nova tela</b> para começar a esboçar.</p></div>'}`;
+ const rows=S.screens.map((s,i)=>`<div class="scr"><img src="${esc(s.img)}" alt=""><div><input value="${esc(s.name)}" data-name="${s.id}" aria-label="Nome da tela"><div class="row"><span class="tag">${i+1}ª tela</span></div><div class="row"><button class="sm" data-act="edit" data-id="${s.id}">${ic('pen')}Editar</button><button class="sm warn" data-act="del" data-id="${s.id}">${ic('trash')}Apagar</button></div></div><div class="ord"><button data-act="up" data-id="${s.id}" ${i===0?'disabled':''} aria-label="Subir">${ic('up')}</button><button data-act="down" data-id="${s.id}" ${i===S.screens.length-1?'disabled':''} aria-label="Descer">${ic('down')}</button></div></div>`).join('');
+ return `<h2>1. Crie as telas</h2><div class="tip">Desafio: <b>Login</b>, <b>Pedidos</b> e <b>Espera</b>. Use as Peças para montar rápido e a Caneta para o resto. Feio é permitido, o importante é a ideia.</div><div class="add"><button class="pri" data-act="new">${ic('plus')}Nova tela</button><a href="#" data-act="photo">ou importar uma foto</a></div>${S.screens.length?'<div class="list">'+rows+'</div>':`<div class="empty"><p class="hand" style="font-size:26px;color:var(--ink)">Nenhuma tela ainda</p><p>Comece com as 3 telas do desafio já criadas, ou toque em <b>Nova tela</b>.</p><p><button class="pri" data-act="starter">${ic('layers')}Criar Login, Pedidos e Espera</button></p></div>`}`;
 }
 /* esboço no celular */
 const DW=540,DH=960,D=$('#draw'),SB=56,AB=96,NB=84;
@@ -380,6 +380,58 @@ P.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.end){clearInterval(tick);T.ok=b.dataset.end==='1';T.t=Math.round(sec());P.innerHTML=`<div class="form"><div class="wrap" style="padding-bottom:40px"><h2>${T.ok?'Concluiu':'Não concluiu'} em ${fmt(T.t)}</h2><p class="meta">${T.taps} toques · ${T.miss} fora de um botão · versão ${T.v}</p><label for="f0">Onde a pessoa travou? (observador)</label><textarea id="f0"></textarea><label for="f1">Gostei…</label><textarea id="f1"></textarea><label for="f2">Eu queria…</label><textarea id="f2"></textarea><label for="f3">E se…?</label><textarea id="f3"></textarea><div style="display:flex;gap:10px;margin-top:18px"><button class="warn" data-drop="1" style="flex:1">${ic('trash')}Descartar</button><button class="pri" data-keep="1" style="flex:2">${ic('check')}Salvar teste</button></div></div></div>`}
  else if(b.dataset.keep){const g=i=>$('#f'+i).value.trim();S.rounds.push({id:uid(),v:T.v,ok:T.ok,t:T.t,taps:T.taps,miss:T.miss,trav:g(0),g:g(1),q:g(2),e:g(3)});save();P.hidden=true;P.innerHTML='';location.hash='resultados';render()}
  else if(b.dataset.drop){P.hidden=true;P.innerHTML=''}});
+/* apresentar */
+function vApr(){
+ if(!S.screens.length)return '<h2>2. Apresentar</h2><div class="empty">Crie as telas primeiro na aba <a href="#telas">Telas</a>.</div>';
+ return `<h2>2. Apresentar</h2><div class="tip">Mostre as telas para a turma na ordem: Login, Pedidos e Espera. Use a <b>tela cheia</b> e passe com as setas. No final, exporte o PDF.</div><label for="team">Nome do time</label><input id="team" value="${esc(S.team||'')}" placeholder="Ex.: Time Sem Fila" maxlength="40" style="margin-bottom:14px"><div class="chips" style="gap:14px;padding:6px 0 14px">${S.screens.map((s,i)=>`<div style="flex:none;width:200px;text-align:center"><img src="${esc(s.img)}" alt="${esc(s.name)}" style="width:200px;border-radius:16px;border:6px solid #111633;background:#fff;display:block"><p style="margin:8px 0 0;font-weight:700">${i+1}. ${esc(s.name)}</p></div>`).join('')}</div>`;
+}
+let PI=0;
+function showP(){const s=S.screens[PI];if(!s)return;P.innerHTML=`<div class="top"><span>${PI+1} de ${S.screens.length}</span><b style="font-family:Inter,sans-serif;font-size:18px">${esc(s.name)}</b></div><div class="mid"><div class="pw"><img src="${esc(s.img)}" alt="${esc(s.name)}"></div></div><div class="bot"><button data-pv="-1" ${PI?'':'disabled'}>${ic('left')}Anterior</button><button data-pv="x">${ic('x')}Sair</button><button class="pri" data-pv="1" ${PI<S.screens.length-1?'':'disabled'}>Próxima${ic('right')}</button></div>`}
+function present(){if(!S.screens.length){toast('Crie as telas primeiro');return}PI=0;P.hidden=false;showP()}
+P.addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;const v=b.dataset.pv;if(v==='x'){P.hidden=true;P.innerHTML='';return}PI=clamp(PI+(+v),0,S.screens.length-1);showP()});
+document.addEventListener('keydown',e=>{if(P.hidden||T)return;if(e.key==='ArrowRight'){PI=Math.min(PI+1,S.screens.length-1);showP()}else if(e.key==='ArrowLeft'){PI=Math.max(PI-1,0);showP()}else if(e.key==='Escape'){P.hidden=true;P.innerHTML=''}});
+function starter(){const prev=ctx;['Login','Pedidos','Espera'].forEach(n=>{const c=document.createElement('canvas');c.width=DW;c.height=DH;ctx=c.getContext('2d');droid();const base=c.toDataURL('image/jpeg',.75);drawComp(ctx,'topbar',0,SB,n);S.screens.push({id:uid(),name:n,img:c.toDataURL('image/jpeg',.75),base,comps:[{k:'topbar',x:0,y:SB,t:n}],hs:[],android:true})});ctx=prev;save();render();toast('3 telas criadas: toque em Editar para desenhar')}
+/* exportar PDF */
+const WA={'“':0x93,'”':0x94,'‘':0x91,'’':0x92,'–':0x96,'—':0x97,'…':0x85,'€':0x80};
+function pdfStr(t){let o='';for(const ch of String(t)){const c=ch.codePointAt(0);let b=WA[ch]??(c<256?c:63);const s=String.fromCharCode(b);o+=s==='('||s===')'||s==='\\'?'\\'+s:s}return '('+o+')'}
+function latin(s){const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u}
+function b64bytes(d){const b=atob(d.split(',')[1]);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function imgSize(src){return new Promise(r=>{const im=new Image();im.onload=()=>r([im.naturalWidth,im.naturalHeight]);im.onerror=()=>r([540,960]);im.src=src})}
+async function buildPDF(team){
+ const W=842,H=595,M=36,per=4,parts=[],offs=[];let len=0;const push=x=>{const u=typeof x==='string'?latin(x):x;parts.push(u);len+=u.length};
+ const scrs=S.screens,pages=[];for(let i=0;i<scrs.length;i+=per)pages.push(scrs.slice(i,i+per));
+ const nObj=3+pages.length*2+scrs.length;const obj=(n,body)=>{offs[n]=len;push(n+' 0 obj\n');body();push('\nendobj\n')};
+ push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+ const pageIds=pages.map((_,i)=>4+i*2),imgId=i=>4+pages.length*2+i;
+ obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>'));
+ obj(2,()=>push('<< /Type /Pages /Kids ['+pageIds.map(n=>n+' 0 R').join(' ')+'] /Count '+pages.length+' >>'));
+ obj(3,()=>push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'));
+ const date=new Date().toLocaleDateString('pt-BR');let k=0;
+ for(let p=0;p<pages.length;p++){const list=pages[p],n=list.length,gap=24,slotW=(W-2*M-gap*(n-1))/n,top=H-M-64,slotH=top-M-28;let cs='BT /F3 20 Tf '+M+' '+(H-M-20)+' Td '+pdfStr(team||'Protótipo')+' Tj ET\n';
+  cs+='BT /F3 11 Tf '+M+' '+(H-M-40)+' Td '+pdfStr('Desafio: Cantina Sem Desperdício · ODS 12 · '+date+(pages.length>1?' · página '+(p+1)+' de '+pages.length:''))+' Tj ET\n';
+  const xo=[];
+  for(let j=0;j<n;j++){const s=list[j],[iw,ih]=await imgSize(s.img),sc=Math.min(slotW/iw,slotH/ih),w=iw*sc,h=ih*sc,x=M+j*(slotW+gap)+(slotW-w)/2,y=M+28+(slotH-h);const id='Im'+k;xo.push('/'+id+' '+imgId(k)+' 0 R');
+   cs+='q 0.85 G 1 w '+(x-.5).toFixed(1)+' '+(y-.5).toFixed(1)+' '+(w+1).toFixed(1)+' '+(h+1).toFixed(1)+' re S Q\n';
+   cs+='q '+w.toFixed(2)+' 0 0 '+h.toFixed(2)+' '+x.toFixed(2)+' '+y.toFixed(2)+' cm /'+id+' Do Q\n';
+   const cap=(scrs.indexOf(s)+1)+'. '+s.name,cw2=cap.length*5.6;cs+='BT /F3 11 Tf '+(M+j*(slotW+gap)+Math.max(0,(slotW-cw2)/2)).toFixed(1)+' '+(M+10)+' Td '+pdfStr(cap)+' Tj ET\n';k++}
+  obj(pageIds[p],()=>push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F3 3 0 R >> /XObject << '+xo.join(' ')+' >> >> /Contents '+(pageIds[p]+1)+' 0 R >>'));
+  obj(pageIds[p]+1,()=>{const c=latin(cs);push('<< /Length '+c.length+' >>\nstream\n');push(c);push('\nendstream')})}
+ for(let i=0;i<scrs.length;i++){const s=scrs[i],[iw,ih]=await imgSize(s.img);let data;
+  if(/^data:image\/jpeg/.test(s.img))data=b64bytes(s.img);else{const c=document.createElement('canvas');c.width=iw;c.height=ih;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,iw,ih);const im=new Image();await new Promise(r=>{im.onload=r;im.src=s.img});g.drawImage(im,0,0);data=b64bytes(c.toDataURL('image/jpeg',.85))}
+  obj(imgId(i),()=>{push('<< /Type /XObject /Subtype /Image /Width '+iw+' /Height '+ih+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+data.length+' >>\nstream\n');push(data);push('\nendstream')})}
+ const xref=len;let x='xref\n0 '+(nObj+1)+'\n0000000000 65535 f \n';for(let i=1;i<=nObj;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+ push(x+'trailer\n<< /Size '+(nObj+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');
+ return new Blob(parts,{type:'application/pdf'});
+}
+async function exportPDF(){
+ if(!S.screens.length){toast('Crie as telas primeiro');return}
+ const team=(S.team||'').trim()||'Nosso time';toast('Gerando o PDF…');
+ let blob;try{blob=await buildPDF(team)}catch(_){toast('Não consegui gerar o PDF');return}
+ const name=('prototipo-'+team).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.pdf';
+ const file=new File([blob],name,{type:'application/pdf'});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Protótipo: '+team});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('PDF pronto: '+name);
+}
 /* 4 resultados */
 function agg(v){const r=S.rounds.filter(x=>x.v===v);if(!r.length)return null;const n=r.length;return{v,n,ok:Math.round(r.filter(x=>x.ok).length/n*100),t:Math.round(r.reduce((a,x)=>a+x.t,0)/n),miss:Math.round(r.reduce((a,x)=>a+x.miss,0)/n*10)/10}}
 function vRes(){
@@ -394,7 +446,7 @@ function vRes(){
 function summary(){const vs=[...new Set(S.rounds.map(r=>r.v))].sort((a,b)=>a-b).map(agg);return 'Protótipo rápido — resultados\n'+vs.map(a=>`v${a.v}: ${a.n} testes, sucesso ${a.ok}%, tempo médio ${fmt(a.t)}, ${a.miss} toques fora`).join('\n')+'\n\nFeedbacks:\n'+S.rounds.map(r=>`[v${r.v}] travou: ${r.trav||'-'} | gostei: ${r.g||'-'} | queria: ${r.q||'-'} | e se: ${r.e||'-'}`).join('\n')}
 
 /* telão */
-const ST=[['Conceitos e QR code',7,'Formem trios com quem está ao lado. Um celular por trio: escaneiem o QR code.'],['Esboçar as telas',9,'Esbocem de 3 a 4 telas: Peças para montar rápido, Caneta para o resto.'],['Ligar as telas',4,'Na aba Ligar, marquem cada botão e escolham para qual tela ele leva.'],['Teste da versão 1',9,'Troquem de celular com o trio de trás. Quem fez o protótipo não pode ajudar!'],['Feedback',4,'Gostei, Eu queria, E se…? Anotem direto no celular.'],['Versão 2',5,'Mudem só 1 ou 2 coisas, as que mais apareceram no feedback.'],['Teste da versão 2',5,'Mesma tarefa, outra pessoa. Olhem a aba Resultados: melhorou?'],['Plenária',7,'Quem aumentou a taxa de sucesso? O que vocês achavam óbvio e o usuário não entendeu?']];
+const ST=[['Conceitos e QR code',7,'Formem um time com quem está ao lado. Um celular por time: escaneiem o QR code.'],['Criar as 3 telas',20,'Login, Pedidos e Espera. Peças para montar rápido, Caneta para o resto.'],['Apresentação dos times',13,'Cada time mostra as 3 telas em 1 minuto, na aba Apresentar.'],['Escolha do melhor',6,'Votem no melhor protótipo: clareza, facilidade, impacto na ODS 12 e criatividade.'],['Por quê?',4,'Quem votou explica: “Escolhemos ___ porque ___”.']];
 let TL={i:0,left:ST[0][1]*60,run:false},tl=null;
 try{const q=JSON.parse(localStorage.getItem(KEY+'-tel')||'null');if(q&&ST[q.i])TL={i:q.i,left:q.left,run:false}}catch(_){}
 const saveTL=()=>{try{localStorage.setItem(KEY+'-tel',JSON.stringify(TL))}catch(_){}};
@@ -410,16 +462,16 @@ function runTL(on){TL.run=on;clearInterval(tl);if(on)tl=setInterval(()=>{TL.left
 function drawQR(){const el=$('#qr');if(!el)return;el.innerHTML='';if(!/^https:\/\//.test(qrLink))return;const go=()=>{try{new QRCode(el,{text:qrLink,width:260,height:260,correctLevel:QRCode.CorrectLevel.M})}catch(_){}};if(window.QRCode)go();else{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=go;document.head.appendChild(sc)}}
 
 /* render */
-const VIEWS=['telas','ligar','testar','resultados'];
+const VIEWS=['telas','apresentar'];
 function view(){const h=location.hash.slice(1);return h==='telao'?'telao':VIEWS.includes(h)?h:'telas'}
 function render(){
  const v=view(),tel=v==='telao';
  $('#nav').hidden=tel;$('#bar').hidden=tel;$('#hlink').hidden=tel;
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
  $('#app').style.maxWidth=tel?'none':'';$('#app').style.padding=tel?'0':'';
- $('#app').innerHTML=v==='telas'?vTelas():v==='ligar'?vLigar():v==='testar'?vTestar():v==='resultados'?vRes():vTel();
- $('#bar').innerHTML=v==='telas'?`<button data-act="new">${ic('plus')}Nova tela</button><button class="pri" data-go="ligar">Ligar telas${ic('right')}</button>`:v==='ligar'?`<button data-go="telas">${ic('left')}Telas</button><button class="pri" data-go="testar">Testar${ic('right')}</button>`:v==='testar'?`<button class="pri" data-act="start">${ic('play')}Começar teste</button>`:v==='resultados'?`<button data-act="copy">${ic('copy')}Copiar resumo</button><button class="pri" data-act="next">${ic('layers')}Fazer versão ${S.v+1}</button>`:'';
- if(v==='ligar')bindOv();if(tel)drawQR();
+ $('#app').innerHTML=v==='telas'?vTelas():v==='apresentar'?vApr():vTel();
+ $('#bar').innerHTML=v==='telas'?`<button data-act="new">${ic('plus')}Nova tela</button><button class="pri" data-go="apresentar">Apresentar${ic('right')}</button>`:v==='apresentar'?`<button data-act="present">${ic('play')}Tela cheia</button><button class="pri" data-act="pdf">${ic('copy')}Exportar PDF</button>`:'';
+ if(tel)drawQR();
 }
 document.body.addEventListener('click',e=>{
  const b=e.target.closest('button,a[data-act]');if(!b||b.closest('#modal')||b.closest('#player')||b.closest('#draw'))return;if(b.tagName==='A')e.preventDefault();const d=b.dataset,i=S.screens.findIndex(s=>s.id===d.id);
@@ -434,13 +486,16 @@ document.body.addEventListener('click',e=>{
   case 'down':if(i<S.screens.length-1){[S.screens[i+1],S.screens[i]]=[S.screens[i],S.screens[i+1]];save();render()}break;
   case 'del':sheet(`<h2>Apagar “${esc(S.screens[i].name)}”?</h2><p>Os botões que levam até ela também somem.</p><button class="warn" data-ok="1">Apagar tela</button><button data-x="cancel">Cancelar</button>`,ds=>{if(!ds.ok)return;const id=d.id;S.screens=S.screens.filter(s=>s.id!==id);S.screens.forEach(s=>s.hs=s.hs.filter(h=>h.to!==id));save();closeSheet();render()});break;
   case 'start':startTest();break;
+  case 'present':present();break;
+  case 'starter':starter();break;
+  case 'pdf':exportPDF();break;
   case 'next':S.v++;save();location.hash='telas';toast('Versão '+S.v+': troque só o que o feedback pediu');break;
   case 'copy':{const t=summary();const fall=()=>sheet(`<h2>Resumo</h2><textarea style="min-height:220px" readonly>${esc(t)}</textarea><button data-x="cancel">Fechar</button>`,()=>{});try{navigator.clipboard.writeText(t).then(()=>toast('Resumo copiado'),fall)}catch(_){fall()}}break;
   case 'reset':sheet('<h2>Apagar tudo?</h2><p>Telas, ligações e resultados deste celular serão apagados.</p><button class="warn" data-ok="1">Apagar tudo</button><button data-x="cancel">Cancelar</button>',ds=>{if(!ds.ok)return;S={screens:[],task:S.task,rounds:[],v:1};save();closeSheet();location.hash='telas';render()});break;
  }
 });
-document.body.addEventListener('input',e=>{const t=e.target;if(t.dataset.name){const s=scr(t.dataset.name);if(s){s.name=t.value;save()}}else if(t.id==='task'){S.task=t.value;save()}else if(t.id==='ql'){qrLink=t.value.trim();try{localStorage.setItem(KEY+'-qr',qrLink)}catch(_){}drawQR()}});
-$('#nav').innerHTML=[['telas','phone','Telas'],['ligar','link','Ligar'],['testar','play','Testar'],['resultados','chart','Resultados']].map((n,i)=>`<a href="#${n[0]}">${ic(n[1])}${i+1} ${n[2]}</a>`).join('');
+document.body.addEventListener('input',e=>{const t=e.target;if(t.dataset.name){const s=scr(t.dataset.name);if(s){s.name=t.value;save()}}else if(t.id==='task'){S.task=t.value;save()}else if(t.id==='team'){S.team=t.value;save()}else if(t.id==='ql'){qrLink=t.value.trim();try{localStorage.setItem(KEY+'-qr',qrLink)}catch(_){}drawQR()}});
+$('#nav').innerHTML=[['telas','phone','Telas'],['apresentar','play','Apresentar']].map((n,i)=>`<a href="#${n[0]}">${ic(n[1])}${i+1} ${n[2]}</a>`).join('');
 window.addEventListener('hashchange',render);
 render();
 }
